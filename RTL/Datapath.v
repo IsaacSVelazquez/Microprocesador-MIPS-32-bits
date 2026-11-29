@@ -1,4 +1,4 @@
-// Conecta los operandos, los multiplexores y el calculo del siguiente PC.
+// Prepara los operandos de la ALU, el dato de escritura y la dirección del siguiente PC.
 // Selecciona el dato que vuelve al banco de registros y forma las direcciones de salto.
 module Datapath(
     // Instruccion y valores guardados por las etapas anteriores.
