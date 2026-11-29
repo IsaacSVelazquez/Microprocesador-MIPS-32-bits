@@ -1,0 +1,12 @@
+# Archivos temporales y compilados de ModelSim
+work/
+*.wlf
+*.vstf
+*.mpf
+*.mti
+transcript
+vsim.dbg
+
+# Cache de Python
+__pycache__/
+*.pyc
