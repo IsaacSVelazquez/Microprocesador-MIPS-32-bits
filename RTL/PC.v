@@ -1,4 +1,4 @@
-// Mantiene la direccion en bytes de la instruccion actual.
+// Guarda la dirección en bytes de la instrucción actual y la actualiza cuando se habilita la escritura.
 // Con Reset se pone en cero. En un flanco ascendente con Enable carga NextPC.
 module PC(
     // Reloj, reset y permiso de escritura del PC.
