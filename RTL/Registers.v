@@ -1,4 +1,4 @@
-// Banco de 32 registros de 32 bits con dos puertos de lectura y uno de escritura.
+// Ofrece dos lecturas y una escritura de registros de 32 bits y mantiene el registro cero fijo.
 // El registro cero siempre se lee como cero. Reset limpia el banco en un flanco ascendente.
 module Registers(
     input Clk, Reset, WriteEnable,
