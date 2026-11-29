@@ -1,4 +1,4 @@
-// Controla las etapas de busqueda, decodificacion, ejecucion, memoria y escritura.
+// Coordina las etapas multiciclo y registra la causa de detención ante un error.
 // Halted indica el estado STOP. ErrorCode: 0 sin error, 1 PC invalido, 2 instruccion invalida, 3 direccion de datos invalida.
 module Sequencer(
     // Recibe el reloj y las banderas de validez de las unidades del procesador.
