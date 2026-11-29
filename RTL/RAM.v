@@ -9,7 +9,7 @@ module RAM(
     output reg [31:0] ReadData
 );
     // Una entrada del arreglo por cada palabra del archivo de datos.
-    localparam integer DataWords = 4;
+    parameter integer DataWords = 4;
     reg [31:0] Memory [0:DataWords-1];
     // Dividir la direccion de byte entre cuatro para obtener el indice de palabra.
     wire [29:0] WordIndex = Address[31:2];

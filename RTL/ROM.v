@@ -7,7 +7,7 @@ module ROM(
     output Valid
 );
     // El arreglo guarda un byte por entrada del archivo del programa.
-    localparam integer ProgramBytes = 96;
+    parameter integer ProgramBytes = 96;
     reg [7:0] Memory [0:ProgramBytes-1];
 
     // Cargar los bytes hexadecimales al iniciar la simulacion.
