@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Explora y simula un procesador MIPS multiciclo de 32 bits basado en Verilog.">
+  <title>MIPS32</title>
+  <link rel="stylesheet" href="style.css">
+  <script defer src="programs.js"></script>
+  <script defer src="cpu.js"></script>
+  <script defer src="datapath.js"></script>
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <header><div class="wrap top">
+    <a class="brand" href="#"><span class="mark" aria-hidden="true">μ</span> MIPS<span>32</span></a>
+    <nav aria-label="Secciones"><a href="#simulador">Simulador</a><a href="#guia-uso">Guía de uso</a><a href="#funciones">Funciones</a><a href="#arquitectura">Arquitectura</a><a href="#instrucciones">Instrucciones</a></nav>
+  </div></header>
+  <main id="main" class="wrap">
+    <section class="hero" aria-labelledby="titulo">
+      <div>
+        <p class="eyebrow"><span></span> ARQUITECTURA DE COMPUTADORAS</p>
+        <h1 id="titulo">MIPS<em>32</em></h1>
+        <p class="intro">Explora tu procesador multiciclo. Sigue una instrucción desde la ROM hasta el banco de registros y observa cómo cambia el estado en cada ciclo.</p>
+        <a class="cta" href="#simulador">Abrir simulador <span aria-hidden="true">↘</span></a>
+      </div>
+      <div class="blueprint" aria-label="La ROM entrega la instrucción, la ALU procesa sus operandos y el procesador accede al banco de registros y la RAM.">
+        <div class="board-label">RUTA DE DATOS <span>32 BITS</span></div>
+        <div class="circuit" aria-hidden="true"><div>ROM</div><i></i><div class="chip">MIPS<br><small>ALU + CONTROL</small></div><i></i><div>RAM</div></div>
+        <div class="board-footer"><span>PC → IR</span><span>32 REGISTROS</span></div>
+      </div>
+    </section>
+    <section id="simulador" class="lab" aria-labelledby="sim-title">
+      <div class="lab-head">
+        <div><p class="eyebrow">LABORATORIO INTERACTIVO</p><h2 id="sim-title">Simulador multiciclo</h2></div>
+        <div class="preset"><label for="preset">Programa</label><select id="preset"></select></div>
+      </div>
+      <section id="guia-uso" class="usage-guide" aria-labelledby="guia-titulo">
+        <h3 id="guia-titulo">Cómo usar MIPS32</h3>
+        <ol>
+          <li>En <a href="#alu-form">Prueba una operación</a>, elige <strong>Formato R → ADD</strong>, ingresa <strong>A = 5</strong> y <strong>B = 3</strong> y pulsa <strong>Simular operación</strong>.</li>
+          <li>Sigue los pulsos en la ruta de datos. Pulsa <strong>Pausar</strong> y luego <strong>Avanzar ciclo</strong> para observar cada etapa a tu ritmo.</li>
+          <li>Revisa el panel <strong>Salida</strong>. El registro <code>$t2</code> mostrará <strong>8</strong> (<code>0x00000008</code>).</li>
+        </ol>
+        <dl>
+          <div><dt>Ingresar datos de RAM</dt><dd>Cambia los valores que usa el programa. Pulsa <strong>Aplicar datos a la RAM</strong> para volver al inicio con esos valores.</dd></div>
+          <div><dt>Cargar palabras hexadecimales</dt><dd>Carga tus propias instrucciones en la ROM. Escribe una palabra de ocho dígitos hexadecimales por línea y pulsa <strong>Cargar programa</strong>.</dd></div>
+        </dl>
+      </section>
+      <form id="alu-form" class="alu-form" aria-labelledby="alu-title">
+        <h3 id="alu-title">Prueba una operación</h3>
+        <div id="operation-groups" class="operation-groups" aria-label="Formatos de instrucción"></div>
+        <p id="alu-help"></p>
+        <div class="alu-fields">
+          <label for="operand-a"><span id="label-a">Dato A</span><input id="operand-a" value="5" spellcheck="false" autocomplete="off" aria-describedby="alu-help"></label>
+          <label for="operand-b"><span id="label-b">Dato B</span><input id="operand-b" value="3" spellcheck="false" autocomplete="off" aria-describedby="alu-help"></label>
+          <button type="submit">Simular operación</button>
+        </div>
+        <p id="alu-error" role="alert"></p>
+      </form>
+      <div id="output-panel" class="output-panel" hidden>
+        <h3 id="output-title">Salida</h3>
+        <p id="alu-result" role="status"></p>
+      </div>
+      <div id="controles" class="toolbar">
+        <button id="run" class="primary">▶ Ejecutar</button>
+        <button id="cycle">Avanzar ciclo</button>
+        <button id="instruction">Avanzar instrucción</button>
+        <button id="reset">↺ Reiniciar</button>
+        <output id="count">0 ciclos</output>
+      </div>
+      <div class="stage-strip" id="stages" aria-label="Etapas del procesador"></div>
+      <p id="status" class="status" role="status">Listo para buscar la primera instrucción.</p>
+      <figure class="datapath" aria-labelledby="datapath-title">
+        <figcaption class="datapath-heading">
+          <div><h3 id="datapath-title">Ruta de datos multiciclo</h3><p id="datapath-caption"></p></div>
+          <div class="datapath-legend"><span>Datos activos</span><span>PC y control</span></div>
+        </figcaption>
+        <div class="datapath-scroll" tabindex="0" role="region" aria-label="Diagrama desplazable de la ruta de datos">
+          <svg id="datapath-graph" viewBox="0 0 1110 410" role="img" aria-labelledby="graph-title graph-desc"></svg>
+        </div>
+      </figure>
+      <details id="trace-panel" class="trace-panel" open hidden>
+        <summary>Historial por ciclo</summary>
+        <ol id="trace" aria-label="Procesos ejecutados"></ol>
+      </details>
+      <div id="estado-procesador" class="workspace">
+        <div class="panel">
+          <div class="panel-title"><h3>Programa en ROM</h3><span id="pc"></span></div>
+          <div class="table-scroll" tabindex="0" aria-label="Listado del programa"><table><thead><tr><th>Dirección</th><th>Palabra</th><th>Instrucción</th></tr></thead><tbody id="rom"></tbody></table></div>
+        </div>
+        <div class="panel">
+          <div class="panel-title"><h3>Estado del procesador</h3><button id="format" aria-pressed="false">Decimal</button></div>
+          <dl id="signals" class="signals"></dl>
+          <details open><summary>Registros <span>32 × 32 bits</span></summary><div id="registers" class="registers"></div></details>
+          <details id="ram-panel"><summary>Memoria RAM <span id="ram-size"></span></summary><div id="ram" class="registers"></div></details>
+        </div>
+      </div>
+      <details id="editar-ram" class="editor"><summary>Ingresar datos de RAM</summary>
+        <form id="ram-form">
+          <p id="ram-help">Ingresa enteros decimales o hexadecimales con prefijo 0x. Al aplicar los datos, la ejecución vuelve al inicio.</p>
+          <div id="ram-fields" class="ram-fields"></div>
+          <button type="submit">Aplicar datos a la RAM</button>
+          <p id="ram-feedback" role="status"></p>
+        </form>
+      </details>
+      <details id="cargar-rom" class="editor"><summary>Cargar palabras hexadecimales</summary>
+        <label for="program">Una palabra de 32 bits por línea, con prefijo 0x opcional.</label>
+        <textarea id="program" rows="5" spellcheck="false" placeholder="24080005"></textarea>
+        <button id="load">Cargar programa</button><p id="input-error" role="alert"></p>
+      </details>
+      <p class="model-note">Modelo didáctico en JavaScript basado en el RTL Verilog. Reiniciar conserva la RAM. Al elegir un programa se cargan sus datos iniciales.</p>
+    </section>
+    <section id="funciones" class="info" aria-labelledby="funciones-titulo">
+      <h2 id="funciones-titulo">Funciones de MIPS32</h2>
+      <p>Consulta qué puedes probar en cada sección y dónde observar el efecto de una instrucción.</p>
+      <div class="function-grid">
+        <article class="function-card">
+          <h3><a href="#alu-form">Prueba una operación</a></h3>
+          <p>Elige una instrucción de formato R, I o J. El formulario ajusta los campos a la operación. Por ejemplo, ADD solicita dos operandos, SW solicita un dato y una dirección de RAM, y J solicita una dirección de destino.</p>
+          <p>Al pulsar <strong>Simular operación</strong>, MIPS32 prepara un programa corto y lo ejecuta. El panel <strong>Salida</strong> muestra el valor de <code>$t2</code>, la palabra guardada en RAM o la nueva dirección del PC, según la instrucción.</p>
+        </article>
+        <article class="function-card">
+          <h3><a href="#controles">Programas y controles de ejecución</a></h3>
+          <p>En el selector <strong>Programa</strong> puedes cargar la prueba principal, un conteo de frecuencia o ejemplos de errores. Elegir un programa carga sus datos iniciales.</p>
+          <p><strong>Ejecutar</strong> avanza automáticamente. <strong>Avanzar ciclo</strong> ejecuta una etapa y <strong>Avanzar instrucción</strong> completa la instrucción actual. <strong>Reiniciar</strong> devuelve el PC al inicio, limpia los registros del procesador y conserva la RAM.</p>
+        </article>
+        <article class="function-card">
+          <h3><a href="#datapath-title">Ruta de datos e historial</a></h3>
+          <p>El diagrama resalta las conexiones activas del último ciclo. Los pulsos azules siguen los datos y los verdes muestran el PC y el control. El encabezado indica qué etapa se ejecutó y cuál sigue.</p>
+          <p>En los ejercicios por instrucción, el <strong>Historial por ciclo</strong> conserva los eventos en orden, como la captura de operandos, una lectura de RAM o la escritura del resultado.</p>
+        </article>
+        <article class="function-card">
+          <h3><a href="#estado-procesador">Programa en ROM y estado del procesador</a></h3>
+          <p>La tabla de ROM muestra cada dirección, su palabra de máquina y la instrucción decodificada. La fila resaltada corresponde al <strong>PC</strong>, que señala la dirección actual del programa.</p>
+          <p>En <strong>Estado del procesador</strong> puedes inspeccionar los operandos, el resultado de la ALU y el dato leído de RAM. Abre <strong>Registros</strong> o <strong>Memoria RAM</strong> para ver los valores guardados. Usa <strong>Decimal</strong> para alternar su representación.</p>
+        </article>
+        <article class="function-card">
+          <h3><a href="#editar-ram">Ingresar datos de RAM</a></h3>
+          <p>Edita las palabras de datos por dirección. Acepta enteros decimales o hexadecimales con prefijo <code>0x</code>. Al aplicar los datos, el programa vuelve al inicio con esos valores.</p>
+          <p>En el programa de frecuencia, los campos identifican el tamaño del arreglo, el valor buscado y sus elementos. El programa guarda el conteo en la dirección <code>0x08</code>.</p>
+        </article>
+        <article class="function-card">
+          <h3><a href="#cargar-rom">Cargar palabras hexadecimales</a></h3>
+          <p>Introduce un programa propio como código de máquina. Escribe una instrucción de 32 bits por línea, con ocho dígitos hexadecimales y prefijo <code>0x</code> opcional.</p>
+          <p>Por ejemplo, <code>24080005</code> representa <code>addi $t0, $zero, 5</code>. Pulsa <strong>Cargar programa</strong> para colocar las palabras en la ROM desde la dirección cero.</p>
+        </article>
+        <article class="function-card">
+          <h3>Arquitectura e instrucciones</h3>
+          <p>En <a href="#arquitectura">Arquitectura</a> puedes consultar qué sucede en IF, ID, EX, MEM y WB, y qué errores llevan a STOP. Usa esa sección para interpretar la etapa resaltada mientras simulas.</p>
+          <p>En <a href="#instrucciones">Instrucciones</a> puedes filtrar las operaciones implementadas por formato y consultar su <code>opcode</code> o <code>funct</code> para interpretar una palabra de máquina.</p>
+        </article>
+      </div>
+    </section>
+    <section id="arquitectura" class="info" aria-labelledby="arch-title">
+      <p class="eyebrow">DISEÑO EN VERILOG</p><h2 id="arch-title">Una instrucción, varios ciclos.</h2>
+      <p>El secuenciador decide qué registros internos se actualizan en cada etapa. Solo las cargas y los almacenamientos pasan por MEM.</p>
+      <ol class="phase-cards">
+        <li><code>IF</code><h3>Búsqueda</h3><p>La ROM comprueba el PC y reúne cuatro bytes en el registro de instrucción.</p></li>
+        <li><code>ID</code><h3>Decodificación</h3><p>Control y ALUControl validan la instrucción. El banco entrega los operandos.</p></li>
+        <li><code>EX</code><h3>Ejecución</h3><p>La ALU calcula un resultado o una dirección. La ruta de datos calcula el siguiente PC.</p></li>
+        <li><code>MEM</code><h3>Memoria</h3><p>La RAM comprueba rango y alineación antes de leer o almacenar una palabra.</p></li>
+        <li><code>WB</code><h3>Escritura</h3><p>El procesador actualiza el PC y, si corresponde, escribe el registro destino.</p></li>
+      </ol>
+      <p class="halt-note"><strong>STOP</strong> detiene la ejecución si se detecta un PC inválido, una instrucción no soportada o una dirección de datos inválida.</p>
+    </section>
+    <section id="instrucciones" class="info" aria-labelledby="isa-title">
+      <p class="eyebrow">CONJUNTO IMPLEMENTADO</p><h2 id="isa-title">Instrucciones</h2>
+      <p>Consulta las operaciones que reconoce este procesador y sus campos de codificación.</p>
+      <div class="filters" aria-label="Filtrar por formato"><button data-filter="Todos" aria-pressed="true">Todas</button><button data-filter="R" aria-pressed="false">Formato R</button><button data-filter="I" aria-pressed="false">Formato I</button><button data-filter="J" aria-pressed="false">Formato J</button></div>
+      <div class="isa-table"><table><thead><tr><th>Instrucción</th><th>Formato</th><th>Código</th><th>Operación</th></tr></thead><tbody id="isa"></tbody></table></div>
+    </section>
+  </main>
+  <footer><div class="wrap"><span class="brand">MIPS<span>32</span></span><span>Procesador multiciclo · Arquitectura de computadoras</span></div></footer>
+</body>
+</html>
