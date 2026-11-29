@@ -1,4 +1,4 @@
-// Ejecuta la operacion indicada por ALUctl sobre las entradas A y B.
+// Calcula operaciones aritméticas y lógicas de 32 bits y señala si el resultado es cero.
 // Entrega el resultado en ALUOut. Zero se activa cuando el resultado vale cero.
 
 module MIPSALU(
