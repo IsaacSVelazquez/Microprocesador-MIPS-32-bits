@@ -30,7 +30,7 @@ module tb_algoritmo;
         #20 Reset = 0;
 
         // Espera a que el programa llegue al salto
-        wait (PCValue == 32'h00000044 && State == 3'd4);
+        wait ((PCValue == 32'h00000044 && State == 3'd4) || Halted == 1'b1);
         #20;
 
         $display("=== RESULTADO ALGORITMO FRECUENCIA ===");
