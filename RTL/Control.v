@@ -1,4 +1,4 @@
-// Decodifica Opcode y genera las senales de control del datapath.
+// Decodifica el opcode y habilita las señales de escritura, memoria y salto.
 // RegDst, ALUSrc y MemtoReg seleccionan datos. Branch y Jump seleccionan el siguiente PC.
 module Control(
     // Opcode corresponde a los seis bits superiores de la instruccion.
