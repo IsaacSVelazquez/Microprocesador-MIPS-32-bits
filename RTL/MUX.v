@@ -1,4 +1,4 @@
-// Multiplexor de dos entradas de 32 bits.
+// Selecciona una de dos entradas de 32 bits mediante una señal de control.
 // Select igual a 0 selecciona Input0. Select igual a 1 selecciona Input1.
 module MUX(
     // Datos candidatos de 32 bits.
