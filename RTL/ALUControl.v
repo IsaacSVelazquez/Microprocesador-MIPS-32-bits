@@ -1,4 +1,4 @@
-// Traduce ALUOp y Funct al codigo de operacion de la ALU.
+// Traduce ALUOp en una operación de ALU y verifica funct y shamt en las instrucciones de tipo R.
 // Valid indica si la combinacion de campos de la instruccion esta soportada.
 module ALUControl(
     // Entradas del control principal y campos de la instruccion.
