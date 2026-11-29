@@ -1,4 +1,4 @@
-// Modulo principal del procesador MIPS multiciclo.
+// Integra el procesador multiciclo y expone el PC, el estado y el código de error.
 // Conecta el PC, las memorias, el banco de registros, la ALU y las unidades de control.
 module mips32(
     // Entradas de sincronizacion y salidas para observar el avance del procesador.
