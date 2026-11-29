@@ -1,4 +1,4 @@
-// Guarda los resultados que se necesitan entre etapas del procesador multiciclo.
+// Conserva la instrucción, su dirección, los operandos y los resultados entre etapas.
 // IR guarda la instruccion, ALUOut el resultado de la ALU y MDR el dato leido de la RAM.
 module DatapathRegisters(
     // El secuenciador habilita cada grupo de registros por separado.
